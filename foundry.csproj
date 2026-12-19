@@ -10,6 +10,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.AI.Foundry.Local.WinML" Version="1.2.4" />
     <PackageReference Include="OpenAI" Version="2.15.0" />
+    <PackageReference Include="Terminal.Gui" Version="2.6.0" />
   </ItemGroup>
 
 </Project>

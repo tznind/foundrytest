@@ -2,11 +2,22 @@
 using Microsoft.AI.Foundry.Local;
 using Microsoft.Extensions.Logging;
 using System.Linq;
+using Terminal.Gui;
+using Terminal.Gui.App;
+using FoundryTui;
 
 internal class Program
 {
     private static async Task<int> Main(string[] args)
     {
+        /*
+        using (var p = Application.Create())
+        {
+
+            p.Init();
+
+        }*/
+
         var config = new Configuration
         {
             AppName = "app-name",
@@ -21,7 +32,7 @@ internal class Program
 
         await FoundryLocalManager.CreateAsync(config, logger);
         var manager = FoundryLocalManager.Instance;
-        
+
         var eps = manager.DiscoverEps();
 
         if (eps.Any())
@@ -61,11 +72,11 @@ internal class Program
         await found.LoadAsync();
 
         var chat = await found.GetChatClientAsync();
-        
+
         bool stop = false;
         string readIn = "Hello there";
 
-        while(!stop)
+        while (!stop)
         {
             var response = await chat.CompleteChatAsync(new[] {
                 new ChatMessage("user",readIn)
