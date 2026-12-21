@@ -11,10 +11,45 @@ namespace FoundryTui {
     using Terminal.Gui;
     
     
-    public partial class MainWindow {
-        
+    public partial class MainWindow : IProgressReporter{
+
         public MainWindow() {
             InitializeComponent();
         }
+
+        public void ReportProgress(string action, double progress)
+        {
+            SetProgressVisible(true);
+
+            progressBar.BidirectionalMarquee = false;
+            progressBar.SetNeedsDraw();
+
+            lblProgress.Text = action + $"({progress}%)";
+            progressBar.Fraction = (float)Math.Clamp(progress,0,1);
+            progressBar.SetNeedsDraw();
+        }
+
+        public void ReportStarted(string action)
+        {
+            SetProgressVisible(true);
+
+            lblProgress.Text = action;
+            progressBar.BidirectionalMarquee = true;
+            progressBar.SetNeedsDraw();
+        }
+
+        private void SetProgressVisible(bool v)
+        {
+            lblProgress.Visible = v;
+            lblProgress.SetNeedsDraw();
+            progressBar.Visible = v;
+            progressBar.SetNeedsDraw();
+        }
+
+        public void ReportFinished()
+        {
+            SetProgressVisible(false);
+        }
+
     }
 }

@@ -18,7 +18,7 @@ internal class Program
             var w = new MainWindow();
 
             var m = new Machine();
-            var _ = m.LoadAsync();
+            var _ = m.LoadAsync(w);
 
             p.Run(w);
 
@@ -30,7 +30,7 @@ internal class Program
 
     class Machine
     {
-        public async Task LoadAsync()
+        public async Task LoadAsync(IProgressReporter pr)
         {
 
             var config = new Configuration
@@ -52,12 +52,7 @@ internal class Program
 
             if (eps.Any())
             {
-                var result = await manager.DownloadAndRegisterEpsAsync(
-                   (name, percent) =>
-                   {
-                       Console.Clear();
-                       Console.WriteLine($"{name}: {percent:F1}%");
-                   });
+                var result = await manager.DownloadAndRegisterEpsAsync(pr.ReportProgress);
             }
 
             var catalog = await manager.GetCatalogAsync();
@@ -72,18 +67,15 @@ internal class Program
 
             if (found == null)
             {
-                Console.WriteLine("Model not found");
+                return;
             }
+            
 
+            await found.DownloadAsync((progress)=>pr.ReportProgress($"Downloading model {found.Alias}...",progress));
 
-            Console.WriteLine($"Models available: {models.Count()}");
-            Console.WriteLine("Whisper:" + found);
-
-
-            Console.WriteLine($"Downloading model {found.Alias}...");
-            await found.DownloadAsync();
-
+            pr.ReportStarted("Loading Model");
             await found.LoadAsync();
+            pr.ReportFinished();
 
             var chat = await found.GetChatClientAsync();
 
@@ -101,7 +93,7 @@ internal class Program
                     Console.WriteLine(ritem.Message.Content);
                 }
 
-                readIn = Console.ReadLine();
+                readIn = "exit";// Console.ReadLine();
 
                 stop = readIn == "exit";
             }
