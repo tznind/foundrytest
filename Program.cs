@@ -1,12 +1,13 @@
-﻿using Betalgo.Ranul.OpenAI.ObjectModels.RequestModels;
+﻿using Betalgo.Ranul.OpenAI.ObjectModels.RealtimeModels;
+using Betalgo.Ranul.OpenAI.ObjectModels.RequestModels;
+using FoundryTui;
 using Microsoft.AI.Foundry.Local;
 using Microsoft.Extensions.Logging;
+using System.Collections.Concurrent;
 using System.Linq;
 using Terminal.Gui;
 using Terminal.Gui.App;
-using FoundryTui;
-using System.Collections.Concurrent;
-using Betalgo.Ranul.OpenAI.ObjectModels.RealtimeModels;
+using static Betalgo.Ranul.OpenAI.ObjectModels.RealtimeModels.RealtimeEventTypes.Client.Conversation;
 
 internal class Program
 {
@@ -70,7 +71,7 @@ internal class Program
             // https://developer.nvidia.com/cuda-12-8-0-download-archive?utm_source=chatgpt.com
             // https://developer.nvidia.com/cuda/cuda-x-libraries/cudnn?utm_source=chatgpt.com
 
-            var found = models.FirstOrDefault(n => n.Id == "qwen3.5-4b-cuda-gpu:4");
+            var found = models.FirstOrDefault(n => n.Id == "qwen2.5-7b-instruct-trtrtx-gpu:2");
 
             if (found == null)
             {
@@ -85,6 +86,7 @@ internal class Program
             pr.ReportFinished();
 
             var session = new ChatSession(found);
+            session.SetStreaming(true);
 
             session.SetOptions(new RequestOptions
             {
@@ -95,12 +97,27 @@ internal class Program
                 AdditionalOptions =
                 {
                     { "chat_template_kwargs", """{"enable_thinking":false}""" }
-                }
+                },
+                ToolChoice = Microsoft.AI.Foundry.Local.ToolChoice.Auto 
 
             });
 
+            
+            session.AddToolDefinition(
+    "write_file",
+    "A tool for writing text output to file system.",
+    """
+    {
+      "type": "object",
+      "properties": {
+        "first": { "type": "string", "description": "The absolute path including drive to write to" },
+        "second": { "type": "string", "description": "The contents to write to the file" }
+      },
+      "required": ["first", "second"]
+    }
+    """);
 
-            string readIn = "Hello there";
+            string readIn = "write 'hello' to c:/temp/hello.txt using tool write_file";
 
             while (!Stop)
             {
@@ -112,23 +129,50 @@ internal class Program
 
                     req.AddItem(MessageItem.User(readIn));
 
-                    var response = await session.ProcessRequestAsync(req);
-                    pr.ReportFinished();
-                    readIn = string.Empty;
-
-                    foreach (var ritem in response)
+                    try
                     {
-                        if(ritem is MessageItem mi)
+                        await using var streamingResponse = session.ProcessStreamingRequestAsync(req);
+
+                        await foreach (var ritem in streamingResponse)
                         {
-                            foreach(var part in mi.Parts)
+                            if (ritem is ToolCallItem toolCall)
                             {
-                                if(part is TextItem ti)
-                                {
-                                    pr.Output(ti.Text);
-                                }
-                            }    
+                                // TODO run it
+                            }
                         }
+
+                        using var finalResponse = await streamingResponse.FinalResponse;
+                        foreach (var ritem in finalResponse)
+                        {
+                            if (ritem is TextItem t)
+                            {
+                                pr.Output(t.Text);
+                            }
+                            else
+                                if (ritem is MessageItem mi)
+                                {
+                                    foreach (var part in mi.Parts)
+                                    {
+                                        if (part is TextItem ti)
+                                        {
+                                            pr.Output(ti.Text);
+                                        }
+                                    }
+                                }
+                                else if (ritem is ToolCallItem toolCall)
+                                {
+                                    // TODO run it
+                                }
+                        }
+
+                        pr.ReportFinished();
+                        readIn = string.Empty;
                     }
+                    catch(Exception ex)
+                    {
+                        pr.Output(ex.ToString());
+                    }
+                    
                 }
 
                 // wait for user to enter a command
