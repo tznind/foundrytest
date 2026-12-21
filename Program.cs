@@ -109,7 +109,6 @@ internal class Program
 
             while (!Stop)
             {
-                pr.ReportStarted("Processing Message");
 
                 var req = new Request();
                 if(pendingActions.TryDequeue(out var readIn))
@@ -128,6 +127,7 @@ internal class Program
                     continue;
                 }
 
+                pr.ReportStarted("Processing Message");
                 try
                 {
                     await using var streamingResponse = session.ProcessStreamingRequestAsync( req);
