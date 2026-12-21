@@ -11,5 +11,7 @@
         public void ReportProgress(string action, double progress);
         void ReportStarted(string v);
         void ReportFinished();
+
+        void Output(string text);
     }
 }

@@ -28,10 +28,13 @@ namespace FoundryTui {
         
         private Terminal.Gui.Views.Label lblProgress;
         
+        private Terminal.Gui.Editor.Editor eOut;
+        
         private Terminal.Gui.Views.TextField tfInput;
         
         private void InitializeComponent() {
             this.tfInput = new Terminal.Gui.Views.TextField();
+            this.eOut = new Terminal.Gui.Editor.Editor();
             this.lblProgress = new Terminal.Gui.Views.Label();
             this.progressBar = new Terminal.Gui.Views.ProgressBar();
             this.Width = Dim.Fill(0);
@@ -56,9 +59,9 @@ namespace FoundryTui {
             this.progressBar.TextAlignment = Terminal.Gui.ViewBase.Alignment.Start;
             this.progressBar.Fraction = 1F;
             this.progressBar.BidirectionalMarquee = true;
-            this.progressBar.ProgressBarStyle = Terminal.Gui.Views.ProgressBarStyle.Continuous;
+            this.progressBar.ProgressBarStyle = Terminal.Gui.Views.ProgressBarStyle.Blocks;
             this.progressBar.ProgressBarFormat = Terminal.Gui.Views.ProgressBarFormat.Simple;
-            this.progressBar.SegmentCharacter = new System.Text.Rune('█');
+            this.progressBar.SegmentCharacter = new System.Text.Rune('▌');
             this.Add(this.progressBar);
             this.lblProgress.Width = Dim.Auto();
             this.lblProgress.Height = Dim.Auto();
@@ -68,9 +71,22 @@ namespace FoundryTui {
             this.lblProgress.CanFocus = false;
             this.lblProgress.ShadowStyle = null;
             this.lblProgress.Data = "lblProgress";
-            this.lblProgress.Text = "lblProgress";
+            this.lblProgress.Text = "Loading...";
             this.lblProgress.TextAlignment = Terminal.Gui.ViewBase.Alignment.Start;
             this.Add(this.lblProgress);
+            this.eOut.Width = Dim.Fill(0);
+            this.eOut.Height = Dim.Fill(1);
+            this.eOut.X = 0;
+            this.eOut.Y = 2;
+            this.eOut.Visible = true;
+            this.eOut.CanFocus = true;
+            this.eOut.ShadowStyle = null;
+            this.eOut.Multiline = true;
+            this.eOut.WordWrap = false;
+            this.eOut.Data = "eOut";
+            this.eOut.Text = "";
+            this.eOut.TextAlignment = Terminal.Gui.ViewBase.Alignment.Start;
+            this.Add(this.eOut);
             this.tfInput.Width = Dim.Percent(100);
             this.tfInput.Height = 1;
             this.tfInput.X = 0;
@@ -80,7 +96,7 @@ namespace FoundryTui {
             this.tfInput.ShadowStyle = null;
             this.tfInput.Secret = false;
             this.tfInput.Data = "tfInput";
-            this.tfInput.Text = "Heya";
+            this.tfInput.Text = "";
             this.tfInput.TextAlignment = Terminal.Gui.ViewBase.Alignment.Start;
             this.Add(this.tfInput);
         }

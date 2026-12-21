@@ -5,6 +5,7 @@ using System.Linq;
 using Terminal.Gui;
 using Terminal.Gui.App;
 using FoundryTui;
+using System.Collections.Concurrent;
 
 internal class Program
 {
@@ -15,12 +16,14 @@ internal class Program
         {
 
             p.Init();
-            var w = new MainWindow();
 
             var m = new Machine();
+            var w = new MainWindow(m);
+
             var _ = m.LoadAsync(w);
 
             p.Run(w);
+            m.Stop = true;
 
         }
 
@@ -28,8 +31,12 @@ internal class Program
         return 0;
     }
 
-    class Machine
+    class Machine : IActionStarter
     {
+        ConcurrentQueue<string> pendingActions = new ConcurrentQueue<string>();
+
+        public bool Stop = false;
+
         public async Task LoadAsync(IProgressReporter pr)
         {
 
@@ -79,24 +86,39 @@ internal class Program
 
             var chat = await found.GetChatClientAsync();
 
-            bool stop = false;
             string readIn = "Hello there";
 
-            while (!stop)
+            while (!Stop)
             {
+                pr.ReportStarted("Processing Message");
                 var response = await chat.CompleteChatAsync(new[] {
-                new ChatMessage("user",readIn)
-            });
+                    new ChatMessage("user",readIn)
+                });
+                pr.ReportFinished();
+
 
                 foreach (var ritem in response.Choices)
                 {
-                    Console.WriteLine(ritem.Message.Content);
+                    pr.Output(ritem.Message.Content);
                 }
 
-                readIn = "exit";// Console.ReadLine();
-
-                stop = readIn == "exit";
+                // wait for user to enter a command
+                while (pendingActions.Count == 0)
+                {
+                    await Task.Delay(10);
+                    readIn = pendingActions.Take(1).FirstOrDefault() ?? string.Empty;
+                    
+                    if(!string.IsNullOrWhiteSpace(readIn))
+                    {
+                        break;
+                    }
+                }
             }
+        }
+
+        public void StartAction(string action)
+        {
+            pendingActions.Append(action);
         }
     }
 }

@@ -13,29 +13,51 @@ namespace FoundryTui {
     
     public partial class MainWindow : IProgressReporter{
 
-        public MainWindow() {
+        public MainWindow(IActionStarter actionStarter) {
             InitializeComponent();
+
+            tfInput.KeyDown += (s, e) =>
+            {
+                if(e.KeyCode == Terminal.Gui.Drivers.KeyCode.Enter)
+                {
+                    actionStarter.StartAction(tfInput.Text);
+                    tfInput.Text = "";
+                }
+            };
+        }
+        public void Output(string text)
+        {
+            App.Invoke(() =>
+            {
+                eOut.Text += text;
+            });
         }
 
         public void ReportProgress(string action, double progress)
         {
-            SetProgressVisible(true);
+            App.Invoke(() =>
+            {
+                SetProgressVisible(true);
+                progressBar.BidirectionalMarquee = false;
+                progressBar.SetNeedsDraw();
 
-            progressBar.BidirectionalMarquee = false;
-            progressBar.SetNeedsDraw();
-
-            lblProgress.Text = action + $"({progress}%)";
-            progressBar.Fraction = (float)Math.Clamp(progress,0,1);
-            progressBar.SetNeedsDraw();
+                lblProgress.Text = action + $"({progress}%)";
+                progressBar.Fraction = (float)Math.Clamp(progress, 0, 1);
+                progressBar.SetNeedsDraw();
+            });
         }
 
         public void ReportStarted(string action)
         {
-            SetProgressVisible(true);
 
-            lblProgress.Text = action;
-            progressBar.BidirectionalMarquee = true;
-            progressBar.SetNeedsDraw();
+            App.Invoke(() =>
+            {
+                SetProgressVisible(true);
+
+                lblProgress.Text = action;
+                progressBar.BidirectionalMarquee = true;
+                progressBar.SetNeedsDraw();
+            });
         }
 
         private void SetProgressVisible(bool v)
@@ -48,8 +70,11 @@ namespace FoundryTui {
 
         public void ReportFinished()
         {
-            SetProgressVisible(false);
-        }
 
+            App.Invoke(() =>
+            {
+                SetProgressVisible(false);
+            });
+        }
     }
 }
