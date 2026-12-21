@@ -104,30 +104,38 @@ internal class Program
                 session.AddToolDefinition(def.Name, def.Description, def.GenerateSchema());
             }
 
-            string readIn = "write 'hello' to c:/temp/hello.txt using tool write_file";
-            Request? followUpRequest = null;
+            string? readIn = "write 'hello' to c:/temp/hello.txt using tool write_file";
+            ToolResultItem? followUpItem = null;
 
             while (!Stop)
             {
-                if(!string.IsNullOrWhiteSpace(readIn) || followUpRequest != null)
+                if(!string.IsNullOrWhiteSpace(readIn) || followUpItem != null)
                 {
                     pr.ReportStarted("Processing Message");
 
                     var req = new Request();
-                    req.AddItem(MessageItem.User(readIn));
+                    if(!string.IsNullOrWhiteSpace(readIn))
+                    {
+                        req.AddItem(MessageItem.User(readIn));
+                        readIn = null;
+                    }
+
+                    if(followUpItem != null)
+                    {
+                        req.AddItem(followUpItem);
+                        followUpItem = null;
+                    }
 
                     try
                     {
-                        await using var streamingResponse = session.ProcessStreamingRequestAsync(followUpRequest ?? req);
+                        await using var streamingResponse = session.ProcessStreamingRequestAsync( req);
 
                         await foreach (var ritem in streamingResponse)
                         {
                             if (ritem is ToolCallItem toolCall)
                             {
                                 var result =  myTools.Run(toolCall);
-                                var rtool = new Request();
-                                rtool.AddItem(new ToolResultItem(toolCall.CallId, result));
-                                followUpRequest = rtool;
+                                followUpItem = new ToolResultItem(toolCall.CallId, result);
                             }
                         }
 
@@ -152,16 +160,6 @@ internal class Program
                         }
 
                         pr.ReportFinished();
-                        
-                        // TODO: Better to have a queue of requests
-                        if(followUpRequest != null)
-                        {
-                            followUpRequest = null;
-                        }
-                        else
-                        {
-                            readIn = string.Empty;
-                        }
                     }
                     catch(Exception ex)
                     {
@@ -171,9 +169,8 @@ internal class Program
                 }
 
                 // Get more user input if we have nothing outstanding from user
-                if(string.IsNullOrWhiteSpace(readIn))
+                if(string.IsNullOrWhiteSpace(readIn) && followUpItem == null)
                 {
-
                     // wait for user to enter a command
                     while (!pendingActions.TryDequeue(out readIn))
                     {
