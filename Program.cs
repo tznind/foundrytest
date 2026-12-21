@@ -86,10 +86,6 @@ internal class Program
 
             session.SetOptions(new RequestOptions
             {
-                Search = new SearchOptions
-                {
-                    Temperature = 0.2f
-                },
                 AdditionalOptions =
                 {
                     { "chat_template_kwargs", """{"enable_thinking":false}""" }
