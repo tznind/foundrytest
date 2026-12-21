@@ -21,7 +21,10 @@ namespace FoundryTui
 
         internal string Run(ToolCallItem ritem)
         {
-            var args = JsonSerializer.Deserialize<FileWriteArgs>(ritem.Arguments);
+            var args = JsonSerializer.Deserialize<FileWriteArgs>(ritem.Arguments,new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true
+            });
 
             File.WriteAllText(args.Path, args.Contents);
             
