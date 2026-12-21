@@ -1,13 +1,8 @@
-﻿using Betalgo.Ranul.OpenAI.ObjectModels.RealtimeModels;
-using Betalgo.Ranul.OpenAI.ObjectModels.RequestModels;
-using FoundryTui;
+﻿using FoundryTui;
 using Microsoft.AI.Foundry.Local;
 using Microsoft.Extensions.Logging;
 using System.Collections.Concurrent;
-using System.Linq;
-using Terminal.Gui;
 using Terminal.Gui.App;
-using static Betalgo.Ranul.OpenAI.ObjectModels.RealtimeModels.RealtimeEventTypes.Client.Conversation;
 
 internal class Program
 {
@@ -102,20 +97,12 @@ internal class Program
 
             });
 
-            
-            session.AddToolDefinition(
-    "write_file",
-    "A tool for writing text output to file system.",
-    """
-    {
-      "type": "object",
-      "properties": {
-        "first": { "type": "string", "description": "The absolute path including drive to write to" },
-        "second": { "type": "string", "description": "The contents to write to the file" }
-      },
-      "required": ["first", "second"]
-    }
-    """);
+            Tools myTools = new Tools();
+
+            foreach(var def in myTools.GetDefinitions())
+            {
+                session.AddToolDefinition(def.Name, def.Description, def.GenerateSchema());
+            }
 
             string readIn = "write 'hello' to c:/temp/hello.txt using tool write_file";
 
