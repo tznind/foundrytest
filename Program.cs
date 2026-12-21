@@ -6,6 +6,7 @@ using Terminal.Gui;
 using Terminal.Gui.App;
 using FoundryTui;
 using System.Collections.Concurrent;
+using Betalgo.Ranul.OpenAI.ObjectModels.RealtimeModels;
 
 internal class Program
 {
@@ -43,7 +44,7 @@ internal class Program
             var config = new Configuration
             {
                 AppName = "app-name",
-                LogLevel = Microsoft.AI.Foundry.Local.LogLevel.Information,
+                LogLevel = Microsoft.AI.Foundry.Local.LogLevel.Information
             };
 
             using var loggerFactory = LoggerFactory.Create(builder =>
@@ -65,7 +66,6 @@ internal class Program
             var catalog = await manager.GetCatalogAsync();
             var models = await catalog.ListModelsAsync();
 
-
             // Probably I need these
             // https://developer.nvidia.com/cuda-12-8-0-download-archive?utm_source=chatgpt.com
             // https://developer.nvidia.com/cuda/cuda-x-libraries/cudnn?utm_source=chatgpt.com
@@ -84,22 +84,51 @@ internal class Program
             await found.LoadAsync();
             pr.ReportFinished();
 
-            var chat = await found.GetChatClientAsync();
+            var session = new ChatSession(found);
+
+            session.SetOptions(new RequestOptions
+            {
+                Search = new SearchOptions
+                {
+                    Temperature = 0.2f
+                },
+                AdditionalOptions =
+                {
+                    { "chat_template_kwargs", """{"enable_thinking":false}""" }
+                }
+
+            });
+
 
             string readIn = "Hello there";
 
             while (!Stop)
             {
-                pr.ReportStarted("Processing Message");
-                var response = await chat.CompleteChatAsync(new[] {
-                    new ChatMessage("user",readIn)
-                });
-                pr.ReportFinished();
-
-
-                foreach (var ritem in response.Choices)
+                if(!string.IsNullOrWhiteSpace(readIn))
                 {
-                    pr.Output(ritem.Message.Content);
+                    pr.ReportStarted("Processing Message");
+
+                    var req = new Request();
+
+                    req.AddItem(MessageItem.User(readIn));
+
+                    var response = await session.ProcessRequestAsync(req);
+                    pr.ReportFinished();
+                    readIn = string.Empty;
+
+                    foreach (var ritem in response)
+                    {
+                        if(ritem is MessageItem mi)
+                        {
+                            foreach(var part in mi.Parts)
+                            {
+                                if(part is TextItem ti)
+                                {
+                                    pr.Output(ti.Text);
+                                }
+                            }    
+                        }
+                    }
                 }
 
                 // wait for user to enter a command
@@ -107,18 +136,13 @@ internal class Program
                 {
                     await Task.Delay(10);
                     readIn = pendingActions.Take(1).FirstOrDefault() ?? string.Empty;
-                    
-                    if(!string.IsNullOrWhiteSpace(readIn))
-                    {
-                        break;
-                    }
                 }
             }
         }
 
         public void StartAction(string action)
         {
-            pendingActions.Append(action);
+            pendingActions.Enqueue(action);
         }
     }
 }

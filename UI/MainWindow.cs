@@ -29,7 +29,9 @@ namespace FoundryTui {
         {
             App.Invoke(() =>
             {
-                eOut.Text += text;
+                text = text.Trim();
+
+                eOut.Text += text + "\n";
             });
         }
 
@@ -41,8 +43,10 @@ namespace FoundryTui {
                 progressBar.BidirectionalMarquee = false;
                 progressBar.SetNeedsDraw();
 
-                lblProgress.Text = action + $"({progress}%)";
-                progressBar.Fraction = (float)Math.Clamp(progress, 0, 1);
+                lblProgress.Text = action + $"({progress:N0}%)";
+
+
+                progressBar.Fraction = (float)Math.Clamp(progress/100, 0, 1);
                 progressBar.SetNeedsDraw();
             });
         }
