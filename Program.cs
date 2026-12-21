@@ -107,7 +107,6 @@ internal class Program
             string readIn = "write 'hello' to c:/temp/hello.txt using tool write_file";
             Request? followUpRequest = null;
 
-
             while (!Stop)
             {
                 if(!string.IsNullOrWhiteSpace(readIn) || followUpRequest != null)
@@ -128,6 +127,7 @@ internal class Program
                                 var result =  myTools.Run(toolCall);
                                 var rtool = new Request();
                                 rtool.AddItem(new ToolResultItem(toolCall.CallId, result));
+                                followUpRequest = rtool;
                             }
                         }
 
