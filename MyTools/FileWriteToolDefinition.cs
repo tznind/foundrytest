@@ -9,17 +9,34 @@
         }
         protected override string RunImpl(FileWriteArgs args)
         {
-            File.WriteAllText(args.Path, args.Contents);
+            try
+            {
 
-            var fi = new FileInfo(args.Path);
+                var fi = new FileInfo(args.Path);
 
-            return $$"""
+
+                File.WriteAllText(args.Path, args.Contents);
+
+
+                return $$"""
                 {
                   "success": true,
                   "path": "{{args.Path}}",
                   "bytesWritten": {{fi.Length}}
                 }
                 """;
+            }
+            catch(Exception ex)
+            {
+                return $$"""
+                {
+                  "success": false,
+                  "path": "{{args.Path}}",
+                  "bytesWritten": 0,
+                  "error":"{{ex.Message}}"
+                }
+                """;
+            }
         }
     }
 
