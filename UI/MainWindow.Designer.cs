@@ -82,7 +82,7 @@ namespace FoundryTui {
             this.eOut.CanFocus = true;
             this.eOut.ShadowStyle = null;
             this.eOut.Multiline = true;
-            this.eOut.WordWrap = false;
+            this.eOut.WordWrap = true;
             this.eOut.Data = "eOut";
             this.eOut.Text = "";
             this.eOut.TextAlignment = Terminal.Gui.ViewBase.Alignment.Start;
