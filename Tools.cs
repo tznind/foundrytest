@@ -1,6 +1,9 @@
-﻿using System;
+﻿using Betalgo.Ranul.OpenAI.ObjectModels.RequestModels;
+using Microsoft.AI.Foundry.Local;
+using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.Json;
 
 namespace FoundryTui
 {
@@ -14,6 +17,24 @@ namespace FoundryTui
                 Name = "write_file",
                 Description = "A tool for writing text output to file system.",
             };
+        }
+
+        internal string Run(ToolCallItem ritem)
+        {
+            var args = JsonSerializer.Deserialize<FileWriteArgs>(ritem.Arguments);
+
+            File.WriteAllText(args.Path, args.Contents);
+            
+            var fi = new FileInfo(args.Path);
+
+
+            return $$"""
+                {
+                  "success": true,
+                  "path": "{{args.Path}}",
+                  "bytesWritten": {{fi.Length}}
+                }
+                """;
         }
     }
 }

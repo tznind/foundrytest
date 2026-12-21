@@ -105,26 +105,29 @@ internal class Program
             }
 
             string readIn = "write 'hello' to c:/temp/hello.txt using tool write_file";
+            Request? followUpRequest = null;
+
 
             while (!Stop)
             {
-                if(!string.IsNullOrWhiteSpace(readIn))
+                if(!string.IsNullOrWhiteSpace(readIn) || followUpRequest != null)
                 {
                     pr.ReportStarted("Processing Message");
 
                     var req = new Request();
-
                     req.AddItem(MessageItem.User(readIn));
 
                     try
                     {
-                        await using var streamingResponse = session.ProcessStreamingRequestAsync(req);
+                        await using var streamingResponse = session.ProcessStreamingRequestAsync(followUpRequest ?? req);
 
                         await foreach (var ritem in streamingResponse)
                         {
                             if (ritem is ToolCallItem toolCall)
                             {
-                                // TODO run it
+                                var result =  myTools.Run(toolCall);
+                                var rtool = new Request();
+                                rtool.AddItem(new ToolResultItem(toolCall.CallId, result));
                             }
                         }
 
@@ -146,14 +149,19 @@ internal class Program
                                         }
                                     }
                                 }
-                                else if (ritem is ToolCallItem toolCall)
-                                {
-                                    // TODO run it
-                                }
                         }
 
                         pr.ReportFinished();
-                        readIn = string.Empty;
+                        
+                        // TODO: Better to have a queue of requests
+                        if(followUpRequest != null)
+                        {
+                            followUpRequest = null;
+                        }
+                        else
+                        {
+                            readIn = string.Empty;
+                        }
                     }
                     catch(Exception ex)
                     {
@@ -162,10 +170,15 @@ internal class Program
                     
                 }
 
-                // wait for user to enter a command
-                while (!pendingActions.TryDequeue(out readIn))
+                // Get more user input if we have nothing outstanding from user
+                if(string.IsNullOrWhiteSpace(readIn))
                 {
-                    await Task.Delay(10);
+
+                    // wait for user to enter a command
+                    while (!pendingActions.TryDequeue(out readIn))
+                    {
+                        await Task.Delay(10);
+                    }
                 }
             }
         }
