@@ -132,10 +132,9 @@ internal class Program
                 }
 
                 // wait for user to enter a command
-                while (pendingActions.Count == 0)
+                while (!pendingActions.TryDequeue(out readIn))
                 {
                     await Task.Delay(10);
-                    readIn = pendingActions.Take(1).FirstOrDefault() ?? string.Empty;
                 }
             }
         }
