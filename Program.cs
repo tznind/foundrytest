@@ -104,78 +104,68 @@ internal class Program
                 session.AddToolDefinition(def.Name, def.Description, def.GenerateSchema());
             }
 
-            string? readIn = "write 'hello' to c:/temp/hello.txt using tool write_file";
-            ToolResultItem? followUpItem = null;
+            pendingActions.Enqueue( "write 'hello' to c:/temp/hello.txt using tool write_file");
+            ConcurrentQueue<Item> followUps = new ConcurrentQueue<Item>();
 
             while (!Stop)
             {
-                if(!string.IsNullOrWhiteSpace(readIn) || followUpItem != null)
+                pr.ReportStarted("Processing Message");
+
+                var req = new Request();
+                if(pendingActions.TryDequeue(out var readIn))
                 {
-                    pr.ReportStarted("Processing Message");
-
-                    var req = new Request();
-                    if(!string.IsNullOrWhiteSpace(readIn))
-                    {
-                        req.AddItem(MessageItem.User(readIn));
-                        readIn = null;
-                    }
-
-                    if(followUpItem != null)
-                    {
-                        req.AddItem(followUpItem);
-                        followUpItem = null;
-                    }
-
-                    try
-                    {
-                        await using var streamingResponse = session.ProcessStreamingRequestAsync( req);
-
-                        await foreach (var ritem in streamingResponse)
-                        {
-                            if (ritem is ToolCallItem toolCall)
-                            {
-                                var result =  myTools.Run(toolCall);
-                                followUpItem = new ToolResultItem(toolCall.CallId, result);
-                            }
-                        }
-
-                        using var finalResponse = await streamingResponse.FinalResponse;
-                        foreach (var ritem in finalResponse)
-                        {
-                            if (ritem is TextItem t)
-                            {
-                                pr.Output(t.Text);
-                            }
-                            else
-                                if (ritem is MessageItem mi)
-                                {
-                                    foreach (var part in mi.Parts)
-                                    {
-                                        if (part is TextItem ti)
-                                        {
-                                            pr.Output(ti.Text);
-                                        }
-                                    }
-                                }
-                        }
-
-                        pr.ReportFinished();
-                    }
-                    catch(Exception ex)
-                    {
-                        pr.Output(ex.ToString());
-                    }
-                    
+                    req.AddItem(MessageItem.User(readIn));
                 }
 
-                // Get more user input if we have nothing outstanding from user
-                if(string.IsNullOrWhiteSpace(readIn) && followUpItem == null)
+                while(followUps.TryDequeue(out var f))
                 {
-                    // wait for user to enter a command
-                    while (!pendingActions.TryDequeue(out readIn))
+                    req.AddItem(f);
+                }
+
+                if(req.ItemCount == 0)
+                {
+                    await Task.Delay(10);
+                    continue;
+                }
+
+                try
+                {
+                    await using var streamingResponse = session.ProcessStreamingRequestAsync( req);
+
+                    await foreach (var ritem in streamingResponse)
                     {
-                        await Task.Delay(10);
+                        if (ritem is ToolCallItem toolCall)
+                        {
+                            var result =  myTools.Run(toolCall);
+                            followUps.Enqueue(new ToolResultItem(toolCall.CallId, result));
+                        }
                     }
+
+                    using var finalResponse = await streamingResponse.FinalResponse;
+                    foreach (var ritem in finalResponse)
+                    {
+                        if (ritem is TextItem t)
+                        {
+                            pr.Output(t.Text);
+                        }
+                        else
+                            if (ritem is MessageItem mi)
+                            {
+                                foreach (var part in mi.Parts)
+                                {
+                                    if (part is TextItem ti)
+                                    {
+                                        pr.Output(ti.Text);
+                                    }
+                                }
+                            }
+                    }
+
+                    pr.ReportFinished();
+                }
+                catch(Exception ex)
+                {
+                    pr.Output(ex.ToString());
                 }
             }
         }
