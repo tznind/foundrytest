@@ -1,17 +1,10 @@
-﻿using Microsoft.Extensions.AI;
+﻿using Microsoft.AI.Foundry.Local;
+using Microsoft.Extensions.AI;
 using System.Text.Json;
 
 namespace FoundryTui
 {
-    public interface IMyToolDefinition
-    {
-        public string Name { get;}
-        public string Description { get; }
-
-        public string GenerateSchema();
-    }
-
-    internal class MyToolDefinition<T> : IMyToolDefinition
+    abstract class MyToolDefinition<T> : IMyToolDefinition
     {
         public string Name { get; init; }
         public string Description { get; init; }
@@ -24,5 +17,16 @@ namespace FoundryTui
 
             return schemaJson;
         }
+
+        public string Run(ToolCallItem ritem)
+        {
+            var args = JsonSerializer.Deserialize<T>(ritem.Arguments, new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true
+            });
+
+            return RunImpl(args!);
+        }
+        protected abstract string RunImpl(T args);
     }
 }

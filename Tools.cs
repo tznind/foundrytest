@@ -10,34 +10,24 @@ namespace FoundryTui
     internal class Tools
     {
 
-        internal IEnumerable<IMyToolDefinition> GetDefinitions()
-        {
-            yield return new MyToolDefinition<FileWriteArgs>
+        List<IMyToolDefinition> tools =
+        [
+            new FileWriteToolDefinition
             {
                 Name = "write_file",
                 Description = "A tool for writing text output to file system.",
-            };
+            }
+        ];
+
+        internal IEnumerable<IMyToolDefinition> GetDefinitions()
+        {
+            return tools;
         }
 
         internal string Run(ToolCallItem ritem)
         {
-            var args = JsonSerializer.Deserialize<FileWriteArgs>(ritem.Arguments,new JsonSerializerOptions
-            {
-                PropertyNameCaseInsensitive = true
-            });
-
-            File.WriteAllText(args.Path, args.Contents);
-            
-            var fi = new FileInfo(args.Path);
-
-
-            return $$"""
-                {
-                  "success": true,
-                  "path": "{{args.Path}}",
-                  "bytesWritten": {{fi.Length}}
-                }
-                """;
+            var match = tools.FirstOrDefault(t => string.Equals(t.Name,ritem.Name, StringComparison.InvariantCultureIgnoreCase));
+            return match.Run(ritem);
         }
     }
 }
