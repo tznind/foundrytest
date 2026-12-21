@@ -1,6 +1,6 @@
 ﻿using Microsoft.AI.Foundry.Local;
 
-namespace FoundryTui
+namespace FoundryTui.MyTools
 {
     public interface IMyToolDefinition
     {

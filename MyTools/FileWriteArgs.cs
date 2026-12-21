@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel;
 
-namespace FoundryTui
+namespace FoundryTui.MyTools
 {
     internal class FileWriteArgs
     {

@@ -5,18 +5,15 @@ using System.Collections.Generic;
 using System.Text;
 using System.Text.Json;
 
-namespace FoundryTui
+namespace FoundryTui.MyTools
 {
     internal class Tools
     {
 
         List<IMyToolDefinition> tools =
         [
-            new FileWriteToolDefinition
-            {
-                Name = "write_file",
-                Description = "A tool for writing text output to file system.",
-            }
+            new FileWriteToolDefinition(),
+            new RollDiceToolDefinition()
         ];
 
         internal IEnumerable<IMyToolDefinition> GetDefinitions()

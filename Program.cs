@@ -1,4 +1,5 @@
 ﻿using FoundryTui;
+using FoundryTui.MyTools;
 using Microsoft.AI.Foundry.Local;
 using Microsoft.Extensions.Logging;
 using System.Collections.Concurrent;
@@ -104,8 +105,7 @@ internal class Program
                 session.AddToolDefinition(def.Name, def.Description, def.GenerateSchema());
             }
 
-            pendingActions.Enqueue( "write 'hello' to c:/temp/hello.txt using tool write_file");
-            ConcurrentQueue<Item> followUps = new ConcurrentQueue<Item>();
+             ConcurrentQueue<Item> followUps = new ConcurrentQueue<Item>();
 
             while (!Stop)
             {

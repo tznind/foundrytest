@@ -2,7 +2,7 @@
 using Microsoft.Extensions.AI;
 using System.Text.Json;
 
-namespace FoundryTui
+namespace FoundryTui.MyTools
 {
     abstract class MyToolDefinition<T> : IMyToolDefinition
     {
