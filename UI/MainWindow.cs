@@ -64,8 +64,12 @@ public partial class MainWindow : IProgressReporter{
 
     private void ShowCurrentPage()
     {
-        // Replace the UI with the new page
-        eOut.Text = _outputs[Math.Clamp(page,0,_outputs.Count-1)];
+        if(_outputs.Count >=1)
+        {
+            // Replace the UI with the new page
+            eOut.Text = _outputs[Math.Clamp(page, 0, _outputs.Count - 1)];
+        }
+
         btnPageLeft.Visible = page > 0;
         btnPageRight.Visible = page < Math.Max(0,_outputs.Count-1);
 
