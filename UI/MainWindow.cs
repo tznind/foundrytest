@@ -28,7 +28,8 @@ public partial class MainWindow : IProgressReporter{
                 tfInput.Text = "";
             }
         };
-        btnPageLeft.Activated += (s,e)=> PageLeft();
+        btnPageLeft.Accepted += (s,e)=> PageLeft();
+        btnPageRight.Accepted += (s, e) => PageRight();
 
     }
 
@@ -65,6 +66,9 @@ public partial class MainWindow : IProgressReporter{
     {
         // Replace the UI with the new page
         eOut.Text = _outputs[Math.Clamp(page,0,_outputs.Count-1)];
+        btnPageLeft.Visible = page > 0;
+        btnPageRight.Visible = page < Math.Max(0,_outputs.Count-1);
+
     }
 
     public void ReportProgress(string action, double progress)

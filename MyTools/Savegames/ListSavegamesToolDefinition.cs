@@ -15,7 +15,7 @@ internal class ListSavegamesToolDefinition : MyToolDefinition<ListSavegamesArgs>
 
         if(d.Exists)
         {
-            var files = d.GetFiles().Where(f => string.IsNullOrWhiteSpace(args.Filter) || f.Name.Contains(args.Filter));
+            var files = d.GetFiles();
             return $$"""
                 {
                   "success": true,

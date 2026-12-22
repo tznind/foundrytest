@@ -83,7 +83,7 @@ namespace FoundryTui {
             this.eOut.Width = Dim.Fill(0);
             this.eOut.Height = Dim.Fill(2);
             this.eOut.X = 0;
-            this.eOut.Y = Pos.Top(btnPageRight);
+            this.eOut.Y = 2;
             this.eOut.Visible = true;
             this.eOut.CanFocus = true;
             this.eOut.ShadowStyle = null;
@@ -96,7 +96,7 @@ namespace FoundryTui {
             this.btnPageLeft.Width = Dim.Auto();
             this.btnPageLeft.Height = Dim.Auto();
             this.btnPageLeft.X = Pos.Left(btnPageRight) - 6;
-            this.btnPageLeft.Y = 26;
+            this.btnPageLeft.Y = Pos.AnchorEnd(2);
             this.btnPageLeft.Visible = true;
             this.btnPageLeft.CanFocus = true;
             this.btnPageLeft.ShadowStyle = Terminal.Gui.ViewBase.ShadowStyles.None;
@@ -108,7 +108,7 @@ namespace FoundryTui {
             this.btnPageRight.Width = Dim.Auto();
             this.btnPageRight.Height = Dim.Auto();
             this.btnPageRight.X = Pos.AnchorEnd(5);
-            this.btnPageRight.Y = Pos.Top(tfInput) - 1;
+            this.btnPageRight.Y = Pos.AnchorEnd(2);
             this.btnPageRight.Visible = true;
             this.btnPageRight.CanFocus = true;
             this.btnPageRight.ShadowStyle = Terminal.Gui.ViewBase.ShadowStyles.None;
@@ -120,7 +120,7 @@ namespace FoundryTui {
             this.tfInput.Width = Dim.Percent(100);
             this.tfInput.Height = 1;
             this.tfInput.X = 0;
-            this.tfInput.Y = 27;
+            this.tfInput.Y = Pos.AnchorEnd(1);
             this.tfInput.Visible = true;
             this.tfInput.CanFocus = true;
             this.tfInput.ShadowStyle = null;
