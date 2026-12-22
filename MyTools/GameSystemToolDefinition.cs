@@ -17,14 +17,14 @@ internal class GameSystemToolDefinition : MyToolDefinition<GameSystemArgs>
     {
         // TODO: from file
         const string rules = """
-            The game system is 'Powered by the Apocalypse'.  The core mechanic is rolling 2d6+stat (see dice roll tool).
+            The game system is 'Powered by the Apocalypse'.  Players have stats from -2 to +3. The stats are Hot, Cool, Hard, Sharp and Wierd.
+            
+            When the outcome of a situation is uncertain or highly charged the players makes a 'move'. This involves rolling 2d6+stat (see dice roll tool).
 
             The results indicate how the narrative progresses:
               - 6 or less is a failure, the same action cannot be retried and the GM makes a move.
               - 7-9 is success but complication or less choices from a list. 
               - 10+ is full success or more choices from a list.
-
-            The stats are Hot, Cool, Hard, Sharp and Wierd.  Players can have from -2 to +3 in a stat.
             """;
 
         const string background = """
