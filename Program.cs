@@ -1,5 +1,4 @@
-﻿using FoundryTui;
-using Terminal.Gui.App;
+﻿using Terminal.Gui.App;
 
 namespace FoundryTui;
 

@@ -1,9 +1,4 @@
-﻿using Betalgo.Ranul.OpenAI.ObjectModels.RequestModels;
-using Microsoft.AI.Foundry.Local;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Text.Json;
+﻿using Microsoft.AI.Foundry.Local;
 
 namespace FoundryTui.MyTools;
 
@@ -12,8 +7,8 @@ internal class Tools
 
     List<IMyToolDefinition> tools =
     [
-        new FileWriteToolDefinition(),
-        new RollDiceToolDefinition()
+        new RollDiceToolDefinition(),
+        new GameSystemToolDefinition()
     ];
 
     internal IEnumerable<IMyToolDefinition> GetDefinitions()

@@ -6,7 +6,7 @@ internal class RollDiceToolDefinition : MyToolDefinition<RollDiceArgs>
     public RollDiceToolDefinition()
     {
         Name = "roll_dice";
-        Description = "Roll 2d6 + Modifier. 6 or less is a failure, the same action cannot be retried and the GM makes a move. 7-9 is success but complication or less choices from a list. 10+ is full success or more choices from a list. If a skill has explicit results for the roll use those instead";
+        Description = "Roll 2d6 + Modifier";
     }
 
     protected override string RunImpl(RollDiceArgs args)
