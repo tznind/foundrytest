@@ -13,6 +13,10 @@ using Terminal.Gui;
 
 public partial class MainWindow : IProgressReporter{
 
+    List<string> _outputs = new List<string>();
+    int page = 0;
+
+
     public MainWindow(IActionStarter actionStarter) {
         InitializeComponent();
 
@@ -24,15 +28,43 @@ public partial class MainWindow : IProgressReporter{
                 tfInput.Text = "";
             }
         };
+        btnPageLeft.Activated += (s,e)=> PageLeft();
+
     }
+
+    private void PageLeft()
+    {
+        page = Math.Max(page - 1, 0);
+        ShowCurrentPage();
+    }
+    private void PageRight()
+    {
+        page = Math.Min(page + 1, _outputs.Count-1);
+        ShowCurrentPage();
+    }
+
     public void Output(string text)
     {
         App.Invoke(() =>
         {
-            text = text.Trim();
+            if(string.IsNullOrWhiteSpace(text))
+            {
+                return;
+            }
 
-            eOut.Text += text + "\n";
+            text = text.Trim();
+            // Store page in the history
+            _outputs.Add(text);
+            page = _outputs.Count - 1;
+
+            ShowCurrentPage();
         });
+    }
+
+    private void ShowCurrentPage()
+    {
+        // Replace the UI with the new page
+        eOut.Text = _outputs[Math.Clamp(page,0,_outputs.Count-1)];
     }
 
     public void ReportProgress(string action, double progress)

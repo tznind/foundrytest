@@ -43,7 +43,7 @@ class Machine : IActionStarter
 
         
         var rFirst = new Request();
-        rFirst.AddItem(MessageItem.System("You are the GM of a roleplaying game. You should forge an exciting and intricate narrative with rich characters who have multiple motivations each that the user won't know to start with. Never speak for the players character. Pause the story whenever it would make sense for the player to provide direction on what their character would do. Start by using the tools to discover the setting, stats and rules of the game then stick to them."));
+        rFirst.AddItem(MessageItem.System("You are the GM of a roleplaying game. You should forge an exciting and intricate narrative with rich characters who have multiple motivations each that the user won't know to start with. Never speak for the players character. Pause the story whenever it would make sense for the player to provide direction on what their character would do.  You usually do not need to provide lists of available options, the user will understand that they can enter any reasonable action given the descriptions you provide. Start by using the tools to discover the setting, stats and rules of the game then stick to them."));
         await using var firstResponse = session.ProcessStreamingRequestAsync(rFirst);
         await HandleResponseAsync(firstResponse);
 
