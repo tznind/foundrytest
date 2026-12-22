@@ -11,7 +11,7 @@ internal class ListSavegamesToolDefinition : MyToolDefinition<ListSavegamesArgs>
 
     protected override string RunImpl(ListSavegamesArgs args)
     {
-        var d = new DirectoryInfo("savegames");
+        var d = new DirectoryInfo(Constants.SavegameDirectory);
 
         if(d.Exists)
         {

@@ -1,4 +1,5 @@
-﻿using Microsoft.AI.Foundry.Local;
+﻿using FoundryTui.MyTools.Savegames;
+using Microsoft.AI.Foundry.Local;
 
 namespace FoundryTui.MyTools;
 
@@ -8,7 +9,10 @@ internal class Tools
     List<IMyToolDefinition> tools =
     [
         new RollDiceToolDefinition(),
-        new GameSystemToolDefinition()
+        new GameSystemToolDefinition(),
+        new ListSavegamesToolDefinition(),
+        new CreateSavegameToolDefinition(),
+        new LoadSavegameToolDefinition()
     ];
 
     internal IEnumerable<IMyToolDefinition> GetDefinitions()
