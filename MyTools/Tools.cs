@@ -23,6 +23,18 @@ internal class Tools
     internal string Run(ToolCallItem ritem)
     {
         var match = tools.FirstOrDefault(t => string.Equals(t.Name,ritem.Name, StringComparison.InvariantCultureIgnoreCase));
+
+        if(match == null)
+        {
+            return $$"""
+                {
+                  "success": false,
+                  "result": "Tool not found"
+                }
+                """;
+        }
+    
+
         return match.Run(ritem);
     }
 }
