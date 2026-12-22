@@ -1,6 +1,8 @@
 ﻿using Microsoft.AI.Foundry.Local;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Options;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace FoundryTui.MyTools;
 
@@ -20,12 +22,29 @@ abstract class MyToolDefinition<T> : IMyToolDefinition
 
     public string Run(ToolCallItem ritem)
     {
-        var args = JsonSerializer.Deserialize<T>(ritem.Arguments, new JsonSerializerOptions
+        try
         {
-            PropertyNameCaseInsensitive = true
-        });
+            var options = new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true
+            };
+            options.Converters.Add(new JsonStringEnumConverter());
+            var args = JsonSerializer.Deserialize<T>(ritem.Arguments,options);
 
-        return RunImpl(args!);
+            return RunImpl(args!);
+
+        }
+        catch(Exception ex)
+        {
+            string msg = ex.InnerException?.Message ?? ex.Message;
+
+            return $$"""
+                {
+                  "success": false,
+                  "result": "{{msg}}"
+                }
+                """;
+        }
     }
     protected abstract string RunImpl(T args);
 }
