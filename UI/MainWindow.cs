@@ -7,78 +7,77 @@
 //      You can make changes to this file and they will not be overwritten when saving.
 //  </auto-generated>
 // -----------------------------------------------------------------------------
-namespace FoundryTui {
-    using Terminal.Gui;
-    
-    
-    public partial class MainWindow : IProgressReporter{
+namespace FoundryTui; 
+using Terminal.Gui;
 
-        public MainWindow(IActionStarter actionStarter) {
-            InitializeComponent();
 
-            tfInput.KeyDown += (s, e) =>
-            {
-                if(e.KeyCode == Terminal.Gui.Drivers.KeyCode.Enter)
-                {
-                    actionStarter.StartAction(tfInput.Text);
-                    tfInput.Text = "";
-                }
-            };
-        }
-        public void Output(string text)
+public partial class MainWindow : IProgressReporter{
+
+    public MainWindow(IActionStarter actionStarter) {
+        InitializeComponent();
+
+        tfInput.KeyDown += (s, e) =>
         {
-            App.Invoke(() =>
+            if(e.KeyCode == Terminal.Gui.Drivers.KeyCode.Enter)
             {
-                text = text.Trim();
-
-                eOut.Text += text + "\n";
-            });
-        }
-
-        public void ReportProgress(string action, double progress)
+                actionStarter.StartAction(tfInput.Text);
+                tfInput.Text = "";
+            }
+        };
+    }
+    public void Output(string text)
+    {
+        App.Invoke(() =>
         {
-            App.Invoke(() =>
-            {
-                SetProgressVisible(true);
-                progressBar.BidirectionalMarquee = false;
-                progressBar.SetNeedsDraw();
+            text = text.Trim();
 
-                lblProgress.Text = action + $"({progress:N0}%)";
+            eOut.Text += text + "\n";
+        });
+    }
 
-
-                progressBar.Fraction = (float)Math.Clamp(progress/100, 0, 1);
-                progressBar.SetNeedsDraw();
-            });
-        }
-
-        public void ReportStarted(string action)
+    public void ReportProgress(string action, double progress)
+    {
+        App.Invoke(() =>
         {
-
-            App.Invoke(() =>
-            {
-                SetProgressVisible(true);
-
-                lblProgress.Text = action;
-                progressBar.BidirectionalMarquee = true;
-                progressBar.SetNeedsDraw();
-            });
-        }
-
-        private void SetProgressVisible(bool v)
-        {
-            lblProgress.Visible = v;
-            lblProgress.SetNeedsDraw();
-            progressBar.Visible = v;
+            SetProgressVisible(true);
+            progressBar.BidirectionalMarquee = false;
             progressBar.SetNeedsDraw();
-        }
 
-        public void ReportFinished()
+            lblProgress.Text = action + $"({progress:N0}%)";
+
+
+            progressBar.Fraction = (float)Math.Clamp(progress/100, 0, 1);
+            progressBar.SetNeedsDraw();
+        });
+    }
+
+    public void ReportStarted(string action)
+    {
+
+        App.Invoke(() =>
         {
+            SetProgressVisible(true);
 
-            App.Invoke(() =>
-            {
-                SetProgressVisible(false);
-            });
-        }
+            lblProgress.Text = action;
+            progressBar.BidirectionalMarquee = true;
+            progressBar.SetNeedsDraw();
+        });
+    }
+
+    private void SetProgressVisible(bool v)
+    {
+        lblProgress.Visible = v;
+        lblProgress.SetNeedsDraw();
+        progressBar.Visible = v;
+        progressBar.SetNeedsDraw();
+    }
+
+    public void ReportFinished()
+    {
+
+        App.Invoke(() =>
+        {
+            SetProgressVisible(false);
+        });
     }
 }

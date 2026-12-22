@@ -1,6 +1,8 @@
 ﻿using FoundryTui;
 using Terminal.Gui.App;
 
+namespace FoundryTui;
+
 internal partial class Program
 {
     private static async Task<int> Main(string[] args)

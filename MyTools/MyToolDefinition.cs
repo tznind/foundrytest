@@ -2,31 +2,30 @@
 using Microsoft.Extensions.AI;
 using System.Text.Json;
 
-namespace FoundryTui.MyTools
+namespace FoundryTui.MyTools;
+
+abstract class MyToolDefinition<T> : IMyToolDefinition
 {
-    abstract class MyToolDefinition<T> : IMyToolDefinition
+    public string Name { get; init; }
+    public string Description { get; init; }
+
+    public string GenerateSchema()
     {
-        public string Name { get; init; }
-        public string Description { get; init; }
+        var schema = AIJsonUtilities.CreateJsonSchema(typeof(T));
 
-        public string GenerateSchema()
-        {
-            var schema = AIJsonUtilities.CreateJsonSchema(typeof(T));
+        var schemaJson = JsonSerializer.Serialize(schema);
 
-            var schemaJson = JsonSerializer.Serialize(schema);
-
-            return schemaJson;
-        }
-
-        public string Run(ToolCallItem ritem)
-        {
-            var args = JsonSerializer.Deserialize<T>(ritem.Arguments, new JsonSerializerOptions
-            {
-                PropertyNameCaseInsensitive = true
-            });
-
-            return RunImpl(args!);
-        }
-        protected abstract string RunImpl(T args);
+        return schemaJson;
     }
+
+    public string Run(ToolCallItem ritem)
+    {
+        var args = JsonSerializer.Deserialize<T>(ritem.Arguments, new JsonSerializerOptions
+        {
+            PropertyNameCaseInsensitive = true
+        });
+
+        return RunImpl(args!);
+    }
+    protected abstract string RunImpl(T args);
 }

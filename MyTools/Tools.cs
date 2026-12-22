@@ -5,26 +5,25 @@ using System.Collections.Generic;
 using System.Text;
 using System.Text.Json;
 
-namespace FoundryTui.MyTools
+namespace FoundryTui.MyTools;
+
+internal class Tools
 {
-    internal class Tools
+
+    List<IMyToolDefinition> tools =
+    [
+        new FileWriteToolDefinition(),
+        new RollDiceToolDefinition()
+    ];
+
+    internal IEnumerable<IMyToolDefinition> GetDefinitions()
     {
+        return tools;
+    }
 
-        List<IMyToolDefinition> tools =
-        [
-            new FileWriteToolDefinition(),
-            new RollDiceToolDefinition()
-        ];
-
-        internal IEnumerable<IMyToolDefinition> GetDefinitions()
-        {
-            return tools;
-        }
-
-        internal string Run(ToolCallItem ritem)
-        {
-            var match = tools.FirstOrDefault(t => string.Equals(t.Name,ritem.Name, StringComparison.InvariantCultureIgnoreCase));
-            return match.Run(ritem);
-        }
+    internal string Run(ToolCallItem ritem)
+    {
+        var match = tools.FirstOrDefault(t => string.Equals(t.Name,ritem.Name, StringComparison.InvariantCultureIgnoreCase));
+        return match.Run(ritem);
     }
 }

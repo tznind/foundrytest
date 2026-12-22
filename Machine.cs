@@ -4,6 +4,7 @@ using Microsoft.AI.Foundry.Local;
 using Microsoft.Extensions.Logging;
 using System.Collections.Concurrent;
 
+namespace FoundryTui;
 
 class Machine : IActionStarter
 {

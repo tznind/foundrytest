@@ -8,97 +8,96 @@
 //      the code is regenerated.
 //  </auto-generated>
 // -----------------------------------------------------------------------------
-namespace FoundryTui {
-    using System;
-    using Terminal.Gui;
-    using Terminal.Gui.App;
-    using Terminal.Gui.Drawing;
-    using Terminal.Gui.Input;
-    using Terminal.Gui.ViewBase;
-    using Terminal.Gui.Views;
-    using System.Collections;
-    using System.Collections.Generic;
-    using System.Collections.ObjectModel;
-    using System.Drawing;
+namespace FoundryTui; 
+using System;
+using Terminal.Gui;
+using Terminal.Gui.App;
+using Terminal.Gui.Drawing;
+using Terminal.Gui.Input;
+using Terminal.Gui.ViewBase;
+using Terminal.Gui.Views;
+using System.Collections;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Drawing;
+
+
+public partial class MainWindow : Terminal.Gui.Views.Window {
     
+    private Terminal.Gui.Views.ProgressBar progressBar;
     
-    public partial class MainWindow : Terminal.Gui.Views.Window {
-        
-        private Terminal.Gui.Views.ProgressBar progressBar;
-        
-        private Terminal.Gui.Views.Label lblProgress;
-        
-        private Terminal.Gui.Editor.Editor eOut;
-        
-        private Terminal.Gui.Views.TextField tfInput;
-        
-        private void InitializeComponent() {
-            this.tfInput = new Terminal.Gui.Views.TextField();
-            this.eOut = new Terminal.Gui.Editor.Editor();
-            this.lblProgress = new Terminal.Gui.Views.Label();
-            this.progressBar = new Terminal.Gui.Views.ProgressBar();
-            this.Width = Dim.Fill(0);
-            this.Height = Dim.Fill(0);
-            this.X = 0;
-            this.Y = 0;
-            this.Visible = true;
-            this.Arrangement = Terminal.Gui.ViewBase.ViewArrangement.Overlapped;
-            this.CanFocus = true;
-            this.ShadowStyle = Terminal.Gui.ViewBase.ShadowStyles.None;
-            this.TextAlignment = Terminal.Gui.ViewBase.Alignment.Start;
-            this.Title = "";
-            this.progressBar.Width = 118;
-            this.progressBar.Height = 1;
-            this.progressBar.X = 0;
-            this.progressBar.Y = 0;
-            this.progressBar.Visible = true;
-            this.progressBar.CanFocus = false;
-            this.progressBar.ShadowStyle = null;
-            this.progressBar.Data = "progressBar";
-            this.progressBar.Text = "100%";
-            this.progressBar.TextAlignment = Terminal.Gui.ViewBase.Alignment.Start;
-            this.progressBar.Fraction = 1F;
-            this.progressBar.BidirectionalMarquee = true;
-            this.progressBar.ProgressBarStyle = Terminal.Gui.Views.ProgressBarStyle.Blocks;
-            this.progressBar.ProgressBarFormat = Terminal.Gui.Views.ProgressBarFormat.Simple;
-            this.progressBar.SegmentCharacter = new System.Text.Rune('▌');
-            this.Add(this.progressBar);
-            this.lblProgress.Width = Dim.Auto();
-            this.lblProgress.Height = Dim.Auto();
-            this.lblProgress.X = 0;
-            this.lblProgress.Y = Pos.Bottom(progressBar);
-            this.lblProgress.Visible = true;
-            this.lblProgress.CanFocus = false;
-            this.lblProgress.ShadowStyle = null;
-            this.lblProgress.Data = "lblProgress";
-            this.lblProgress.Text = "Loading...";
-            this.lblProgress.TextAlignment = Terminal.Gui.ViewBase.Alignment.Start;
-            this.Add(this.lblProgress);
-            this.eOut.Width = Dim.Fill(0);
-            this.eOut.Height = Dim.Fill(1);
-            this.eOut.X = 0;
-            this.eOut.Y = 2;
-            this.eOut.Visible = true;
-            this.eOut.CanFocus = true;
-            this.eOut.ShadowStyle = null;
-            this.eOut.Multiline = true;
-            this.eOut.WordWrap = true;
-            this.eOut.Data = "eOut";
-            this.eOut.Text = "";
-            this.eOut.TextAlignment = Terminal.Gui.ViewBase.Alignment.Start;
-            this.Add(this.eOut);
-            this.tfInput.Width = Dim.Percent(100);
-            this.tfInput.Height = 1;
-            this.tfInput.X = 0;
-            this.tfInput.Y = 27;
-            this.tfInput.Visible = true;
-            this.tfInput.CanFocus = true;
-            this.tfInput.ShadowStyle = null;
-            this.tfInput.Secret = false;
-            this.tfInput.Data = "tfInput";
-            this.tfInput.Text = "";
-            this.tfInput.TextAlignment = Terminal.Gui.ViewBase.Alignment.Start;
-            this.Add(this.tfInput);
-        }
+    private Terminal.Gui.Views.Label lblProgress;
+    
+    private Terminal.Gui.Editor.Editor eOut;
+    
+    private Terminal.Gui.Views.TextField tfInput;
+    
+    private void InitializeComponent() {
+        this.tfInput = new Terminal.Gui.Views.TextField();
+        this.eOut = new Terminal.Gui.Editor.Editor();
+        this.lblProgress = new Terminal.Gui.Views.Label();
+        this.progressBar = new Terminal.Gui.Views.ProgressBar();
+        this.Width = Dim.Fill(0);
+        this.Height = Dim.Fill(0);
+        this.X = 0;
+        this.Y = 0;
+        this.Visible = true;
+        this.Arrangement = Terminal.Gui.ViewBase.ViewArrangement.Overlapped;
+        this.CanFocus = true;
+        this.ShadowStyle = Terminal.Gui.ViewBase.ShadowStyles.None;
+        this.TextAlignment = Terminal.Gui.ViewBase.Alignment.Start;
+        this.Title = "";
+        this.progressBar.Width = 118;
+        this.progressBar.Height = 1;
+        this.progressBar.X = 0;
+        this.progressBar.Y = 0;
+        this.progressBar.Visible = true;
+        this.progressBar.CanFocus = false;
+        this.progressBar.ShadowStyle = null;
+        this.progressBar.Data = "progressBar";
+        this.progressBar.Text = "100%";
+        this.progressBar.TextAlignment = Terminal.Gui.ViewBase.Alignment.Start;
+        this.progressBar.Fraction = 1F;
+        this.progressBar.BidirectionalMarquee = true;
+        this.progressBar.ProgressBarStyle = Terminal.Gui.Views.ProgressBarStyle.Blocks;
+        this.progressBar.ProgressBarFormat = Terminal.Gui.Views.ProgressBarFormat.Simple;
+        this.progressBar.SegmentCharacter = new System.Text.Rune('▌');
+        this.Add(this.progressBar);
+        this.lblProgress.Width = Dim.Auto();
+        this.lblProgress.Height = Dim.Auto();
+        this.lblProgress.X = 0;
+        this.lblProgress.Y = Pos.Bottom(progressBar);
+        this.lblProgress.Visible = true;
+        this.lblProgress.CanFocus = false;
+        this.lblProgress.ShadowStyle = null;
+        this.lblProgress.Data = "lblProgress";
+        this.lblProgress.Text = "Loading...";
+        this.lblProgress.TextAlignment = Terminal.Gui.ViewBase.Alignment.Start;
+        this.Add(this.lblProgress);
+        this.eOut.Width = Dim.Fill(0);
+        this.eOut.Height = Dim.Fill(1);
+        this.eOut.X = 0;
+        this.eOut.Y = 2;
+        this.eOut.Visible = true;
+        this.eOut.CanFocus = true;
+        this.eOut.ShadowStyle = null;
+        this.eOut.Multiline = true;
+        this.eOut.WordWrap = true;
+        this.eOut.Data = "eOut";
+        this.eOut.Text = "";
+        this.eOut.TextAlignment = Terminal.Gui.ViewBase.Alignment.Start;
+        this.Add(this.eOut);
+        this.tfInput.Width = Dim.Percent(100);
+        this.tfInput.Height = 1;
+        this.tfInput.X = 0;
+        this.tfInput.Y = 27;
+        this.tfInput.Visible = true;
+        this.tfInput.CanFocus = true;
+        this.tfInput.ShadowStyle = null;
+        this.tfInput.Secret = false;
+        this.tfInput.Data = "tfInput";
+        this.tfInput.Text = "";
+        this.tfInput.TextAlignment = Terminal.Gui.ViewBase.Alignment.Start;
+        this.Add(this.tfInput);
     }
 }
