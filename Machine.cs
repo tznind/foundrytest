@@ -28,6 +28,8 @@ class Machine : IActionStarter
     public bool Stop = false;
     Tools myTools = new Tools();
 
+    private bool Streaming = false;
+
     public async Task LoadAsync(IProgressReporter pr)
     {
         _progressReporter = pr;
@@ -44,8 +46,8 @@ class Machine : IActionStarter
         
         var rFirst = new Request();
         rFirst.AddItem(MessageItem.System("You are the GM of a roleplaying game. You should forge an exciting and intricate narrative with rich characters who have multiple motivations each that the user won't know to start with. Never speak for the players character. Pause the story whenever it would make sense for the player to provide direction on what their character would do.  You usually do not need to provide lists of available options, the user will understand that they can enter any reasonable action given the descriptions you provide. Start by using the tools to discover the setting, stats and rules of the game then stick to them."));
-        await using var firstResponse = session.ProcessStreamingRequestAsync(rFirst);
-        await HandleResponseAsync(firstResponse);
+
+        await RunRequest(rFirst,session);
 
         // Core loop (prompt, respond)
         while (!Stop)
@@ -59,9 +61,7 @@ class Machine : IActionStarter
             pr.ReportStarted("Processing Message");
             try
             {
-                await using var streamingResponse = session.ProcessStreamingRequestAsync( req);
-
-                await HandleResponseAsync(streamingResponse);
+                await RunRequest(req, session);
 
                 pr.ReportFinished();
             }
@@ -71,6 +71,22 @@ class Machine : IActionStarter
             }
         }
     }
+
+    private async Task RunRequest(Request r, Session session)
+    {
+        if(Streaming)
+        {
+            await using var response = session.ProcessStreamingRequestAsync(r);
+            await HandleResponseAsync(response);
+        }
+        else
+        {
+            var response = await session.ProcessRequestAsync(r);
+            await HandleResponseAsync(response);
+        }
+
+    }
+
 
     private async Task HandleResponseAsync(StreamingResponse streamingResponse)
     {
@@ -87,6 +103,33 @@ class Machine : IActionStarter
         foreach (var ritem in finalResponse)
         {
             if (ritem is TextItem t)
+            {
+                Output(t.Text);
+            }
+            else
+                if (ritem is MessageItem mi)
+                {
+                    foreach (var part in mi.Parts)
+                    {
+                        if (part is TextItem ti)
+                        {
+                            Output(ti.Text);
+                        }
+                    }
+                }
+        }
+    }
+    private async Task HandleResponseAsync(Response response)
+    {
+        foreach (var ritem in response)
+        {
+            if (ritem is ToolCallItem toolCall)
+            {
+                var result = myTools.Run(toolCall);
+                followUps.Enqueue(new ToolResultItem(toolCall.CallId, result));
+            }
+            else
+                if(ritem is TextItem t)
             {
                 Output(t.Text);
             }
@@ -130,7 +173,12 @@ class Machine : IActionStarter
     private Session CreateSession(IModel? model)
     {
         var session = new ChatSession(model);
-        session.SetStreaming(true);
+
+        if(Streaming)
+        {
+            session.SetStreaming(true);
+        }
+
 
         session.SetOptions(new RequestOptions
         {
@@ -188,6 +236,7 @@ class Machine : IActionStarter
             return null;
         }
 
+        //found.Info.Capabilities
 
         await found.DownloadAsync((progress) => _progressReporter.ReportProgress(
             $"Downloading model {found.Alias}...", progress));
